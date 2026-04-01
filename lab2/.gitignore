@@ -1,0 +1,10 @@
+# python 
+__pycache__/
+
+# data
+dataset/
+saved_models/
+
+# output
+*.csv
+script.txt

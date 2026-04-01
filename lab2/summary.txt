@@ -1,0 +1,22 @@
+Implementation Highlights
+- Implement and train two segmentation architectures with PyTorch: UNet and Resnet34_UNet.
+
+Data Preprocessing Strategy
+- Transformed trimaps into binary masks to fit BCE optimization.
+- For UNet, adopted MirrorPadding by adding 92 pixels around the input images (reflect mode). This prevents spatial squeezing caused by convolutions from discarding border context.
+- Augmentations: Applied random horizontal flip, random affine (with small rotation and translation), and tried random resized crop or random crop in different scale to boost generalization.
+
+Training Strategy
+- Loss function: implemented loss function class BCEDice that can combine and adjust weight between BCEWithLogitsLoss and DiceLoss.
+- Configured dynamic hyperparameter tuning using various image sizes (e.g. 260 for UNet, 512 for ResNet34-UNet) and batch/learning rate combinations to balance hardware constraints and convergence.
+- Use ReduceLROnPlateau scheduler to reduce learning rate if no improvement is seen in the validation loss for a number of epochs.
+
+Key Observations
+- It's essential to apply suitable data augmentations to dataset to avoid the model to overfit easy patterns in the training data.
+- Strategy in inferencing also affect the test score. For example, restoring original size with bilinear stategy would introduce some error in prediction results.
+
+UNet vs ResNet34_UNet
+- UNet: Unpadded convolutions avoid the artifacts introduced by padding, and produce sharper boundaries. However, without batch normalization makes it trickier to converge and sensative to initialization.
+- ResNet34_UNet: The decoder is upgraded with BatchNorm and CBAM layers to suppress irrelevant noise, which ensures better training stability. However, padding can introduce a slight blurring effect at the edges when restoring to original image dimensions.
+
+AI usage: Help implementing some data augmentations strategy with v2, and help writing summary of my source code. 
